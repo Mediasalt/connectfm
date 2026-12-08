@@ -1,0 +1,13 @@
+# Gamla Wix-adresser -> nya
+/blog-posts-sitemap.xml /sitemap.xml 301
+/pages-sitemap.xml /sitemap.xml 301
+/blog-categories-sitemap.xml /sitemap.xml 301
+/blog/* /blog 301
+/post/b%C3%A4sta-spellistorna-f%C3%B6r-kristen-musik-lovs%C3%A5ng-gospel-och-mer /post/basta-spellistorna-for-kristen-musik-lovsang-gospel-och-mer 301
+/post/bästa-spellistorna-för-kristen-musik-lovsång-gospel-och-mer /post/basta-spellistorna-for-kristen-musik-lovsang-gospel-och-mer 301
+/post/connect-fm-din-k%C3%A4lla-till-den-senaste-och-mest-popul%C3%A4ra-kristna-musiken /post/connect-fm-din-kalla-till-den-senaste-och-mest-populara-kristna-musiken 301
+/post/connect-fm-din-källa-till-den-senaste-och-mest-populära-kristna-musiken /post/connect-fm-din-kalla-till-den-senaste-och-mest-populara-kristna-musiken 301
+/post/starta-fredagar-r%C3%A4tt-med-connect-morron /post/starta-fredagar-ratt-med-connect-morron 301
+/post/starta-fredagar-rätt-med-connect-morron /post/starta-fredagar-ratt-med-connect-morron 301
+/post/jesus-trendar-2025-hur-det-p%C3%A5verkar-kristen-musik-och-artisternas-m%C3%B6jligheter /post/jesus-trendar-2025-hur-det-paverkar-kristen-musik-och-artisternas-mojligheter 301
+/post/jesus-trendar-2025-hur-det-påverkar-kristen-musik-och-artisternas-möjligheter /post/jesus-trendar-2025-hur-det-paverkar-kristen-musik-och-artisternas-mojligheter 301
