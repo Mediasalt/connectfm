@@ -157,3 +157,5 @@ footer{background:var(--sun);border-top:2px solid var(--ink);padding:48px 0 30px
 .copy{font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:30px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main:focus{outline:none}
+.loading main{opacity:.6;transition:opacity .2s}
