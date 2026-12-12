@@ -285,3 +285,6 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .andakt-more{margin:26px 0 6px}
 .andakt .btn.dark{border-color:var(--ink);box-shadow:4px 4px 0 rgba(17,17,17,.25)}
 .andakt .btn.dark:hover{box-shadow:5px 5px 0 rgba(17,17,17,.3)}
+
+/* bibelhänvisning utskriven i klartext */
+.andakt .verse cite{text-transform:none;letter-spacing:.02em;font-size:.95rem}
