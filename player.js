@@ -236,6 +236,32 @@
     });
   }
 
+  /* ---------- Dagens andakt ---------- */
+  var andakt = null;
+  var MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+  function renderAndakt() {
+    var box = document.querySelector("[data-andakt]");
+    if (!box || !andakt) return;
+    var t = today(), a = null;
+    andakt.forEach(function (x) { if (x.date === t) a = x; });
+    if (!a) { box.hidden = true; return; }
+    var d = new Date(t + "T12:00:00Z");
+    box.querySelector("[data-andakt-date]").textContent = d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
+    box.querySelector("[data-andakt-verse]").textContent = a.verse;
+    box.querySelector("[data-andakt-ref]").textContent = a.ref;
+    box.querySelector("[data-andakt-title]").textContent = a.title;
+    var tx = box.querySelector("[data-andakt-text]");
+    tx.innerHTML = "";
+    a.text.split("\n\n").forEach(function (p) { tx.appendChild(el("p", null, p)); });
+    box.querySelector("[data-andakt-prayer]").textContent = a.prayer;
+    box.hidden = false;
+  }
+  function loadAndakt() {
+    if (!document.querySelector("[data-andakt]")) return;
+    if (andakt) { renderAndakt(); return; }
+    fetch("/andakt.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { andakt = d; renderAndakt(); }).catch(function () {});
+  }
+
   /* ---------- Önska låt (radio.co) ---------- */
   function loadRequest() {
     var box = document.getElementById("w364503e");
@@ -285,6 +311,7 @@
   fixEmails();
   refresh();
   loadSched();
+  loadAndakt();
   loadNew();
   loadRequest();
   setInterval(function () { refresh(); loadSched(); }, 20000);
@@ -332,6 +359,7 @@
     render();
     refresh();
     loadSched();
+    loadAndakt();
     loadNew();
     loadRequest();
     showInstall(!!installEvt);
