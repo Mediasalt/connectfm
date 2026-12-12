@@ -254,6 +254,8 @@
     tx.innerHTML = "";
     a.text.split("\n\n").forEach(function (p) { tx.appendChild(el("p", null, p)); });
     box.querySelector("[data-andakt-prayer]").textContent = a.prayer;
+    var sh = box.querySelector(".share");
+    if (sh) setShare(sh, "https://connectfm.se/andakt/" + a.date, a.title + " – Dagens bibelord från Connect:FM");
     box.hidden = false;
   }
   function loadAndakt() {
@@ -261,6 +263,30 @@
     if (andakt) { renderAndakt(); return; }
     fetch("/andakt.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { andakt = d; renderAndakt(); }).catch(function () {});
   }
+
+  /* ---------- Delning ---------- */
+  function setShare(w, url, title) {
+    w.setAttribute("data-share-url", url);
+    w.setAttribute("data-share-title", title);
+    var fb = w.querySelector("[data-share-fb]"), wa = w.querySelector("[data-share-wa]");
+    if (fb) fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(title + " " + url);
+  }
+  function initShare() {
+    if (navigator.share) all("[data-share]", function (b) { b.hidden = false; });
+    var t = today();
+    all("[data-adate]", function (li) { li.hidden = li.getAttribute("data-adate") > t; });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-share],[data-copy-url]");
+    if (!b) return;
+    var w = b.closest("[data-share-url]"), url = w.getAttribute("data-share-url"), title = w.getAttribute("data-share-title");
+    if (b.hasAttribute("data-share")) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () {
+      var t = b.textContent; b.textContent = "Länk kopierad!";
+      setTimeout(function () { b.textContent = t; }, 2000);
+    });
+  });
 
   /* ---------- Önska låt (radio.co) ---------- */
   function loadRequest() {
@@ -312,6 +338,7 @@
   refresh();
   loadSched();
   loadAndakt();
+  initShare();
   loadNew();
   loadRequest();
   setInterval(function () { refresh(); loadSched(); }, 20000);
@@ -360,6 +387,7 @@
     refresh();
     loadSched();
     loadAndakt();
+    initShare();
     loadNew();
     loadRequest();
     showInstall(!!installEvt);

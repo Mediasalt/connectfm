@@ -254,3 +254,15 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .andakt h2{font-size:clamp(1.2rem,2.4vw,1.5rem)}
 .andakt-prayer{font-style:italic}
 .andakt .small{color:var(--ink-2)}
+
+/* andakt: egen sida och delning */
+.andakt .andakt-h{font-size:clamp(1.4rem,3vw,2rem)}
+.andakt .back{display:table}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 6px}
+.share-l{font:700 .78rem var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.sbtn{font:700 .78rem var(--mono);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.sbtn:hover{background:var(--ink);color:var(--sun)}
+.alist{list-style:none;padding:0}
+.prose .alist li{border-bottom:1px solid var(--line);padding:10px 0;margin:0}
+.alist a{text-decoration:none}
+.alist a:hover{text-decoration:underline}
