@@ -244,6 +244,18 @@
     });
   });
 
+  /* ---------- Installera som app ---------- */
+  var installEvt = null;
+  function showInstall(on) { all("[data-install]", function (b) { b.hidden = !on; }); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; showInstall(true); });
+  window.addEventListener("appinstalled", function () { installEvt = null; showInstall(false); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-install]");
+    if (!b || !installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; showInstall(false); }, function () {});
+  });
+
   refresh();
   loadSched();
   loadNew();
@@ -294,6 +306,7 @@
     loadSched();
     loadNew();
     loadRequest();
+    showInstall(!!installEvt);
     return true;
   }
 

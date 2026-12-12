@@ -235,3 +235,6 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 /* kyrkor */
 .embedprev iframe{display:block;width:100%;max-width:480px;height:130px;border:0;border-radius:16px;box-shadow:6px 6px 0 var(--ink)}
 .code{display:block;white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--sun);font:700 .85rem/1.5 var(--mono);padding:16px 18px;border-radius:12px;margin:0 0 12px}
+
+/* webbapp */
+[hidden]{display:none!important}
