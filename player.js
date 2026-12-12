@@ -67,7 +67,15 @@
     var h = document.querySelector("[data-history]");
     if (h && last.history) {
       h.innerHTML = "";
-      last.history.slice(1, 11).forEach(function (x) { var li = document.createElement("li"); li.textContent = x.title; h.appendChild(li); });
+      var n = parseInt(h.getAttribute("data-count"), 10);
+      last.history.slice(1, 1 + (n || 10)).forEach(function (x) {
+        var li = document.createElement("li");
+        if (n) {
+          var p = split(x.title), b = document.createElement("b"), sp = document.createElement("span");
+          b.textContent = p.title; sp.textContent = p.artist; li.appendChild(b); li.appendChild(sp);
+        } else li.textContent = x.title;
+        h.appendChild(li);
+      });
     }
     if (last.next !== undefined) all("[data-np-next]", function (e) { e.textContent = last.next || "–"; });
   }
@@ -90,8 +98,91 @@
       }).catch(function () {});
     }
   }
+  /* ---------- Tablå (schemat från radio.co) ---------- */
+  var SCHED = API + "embed/schedule";
+  var sched = null, schedAt = 0, schedDay = null;
+  var NAMES = { "CONNECT:FM MIX": "Connect:FM Mix", "AFTERNOON MIX": "Afternoon Mix" };
+  var WD = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"];
+  function pname(n) { return NAMES[n] || n; }
+  function today() {
+    try { return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function addDays(k, n) { var d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function wday(k) { return new Date(k + "T12:00:00Z").getUTCDay(); }
+  function hm(iso) { return iso.slice(11, 16).replace(":", "."); }
+  function slotsFor(k) {
+    var out = [];
+    sched.forEach(function (e) {
+      var sd = e.start.slice(0, 10), ed = e.end.slice(0, 10);
+      if (sd === k) out.push({ e: e, from: hm(e.start), to: hm(e.end) });
+      else if (sd < k && (ed > k || (ed === k && e.end.slice(11, 16) !== "00:00"))) out.push({ e: e, from: "00.00", to: hm(e.end) });
+    });
+    if (wday(k) === 5) out.push({ prog: true, from: "11.00" });
+    out.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.prog ? 1 : -1); });
+    return out;
+  }
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  function renderSched() {
+    if (!sched) return;
+    var now = Date.now(), cur = null;
+    sched.forEach(function (e) { if (Date.parse(e.start) <= now && now < Date.parse(e.end)) cur = e; });
+    all("[data-sched-now]", function (x) { x.textContent = cur ? pname(cur.playlist.name) : "Connect:FM"; });
+    var box = document.querySelector("[data-schedule]");
+    if (!box) return;
+    var t = today(), days = [];
+    for (var i = 0; i < 7; i++) { var k = addDays(t, i); if (slotsFor(k).some(function (s) { return !s.prog; })) days.push(k); }
+    if (!days.length) return;
+    if (days.indexOf(schedDay) < 0) schedDay = days[0];
+    var bar = box.querySelector("[data-sched-days]"), list = box.querySelector("[data-sched-list]");
+    bar.innerHTML = "";
+    days.forEach(function (k, i) {
+      var d = new Date(k + "T12:00:00Z");
+      var b = el("button", null, i === 0 ? "Idag" : i === 1 ? "Imorgon" : WD[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1));
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-day", k); b.setAttribute("aria-selected", k === schedDay);
+      bar.appendChild(b);
+    });
+    list.innerHTML = "";
+    slotsFor(schedDay).forEach(function (s) {
+      var li = el("li", "slot"), info = el("div"), img = el("img");
+      img.alt = ""; img.width = 56; img.height = 56; img.loading = "lazy";
+      if (s.prog) {
+        li.className += " prog";
+        li.appendChild(el("span", "t", s.from));
+        img.src = "/img/country.jpg"; li.appendChild(img);
+        var b = el("b"), a = el("a", null, "Country Gospel Church"); a.href = "/country-gospel-church"; b.appendChild(a);
+        info.appendChild(b); info.appendChild(el("small", null, "Program med Peter Stillberg"));
+        li.appendChild(info);
+      } else {
+        var p = s.e.playlist, isNow = s.e === cur && schedDay === t;
+        if (isNow) li.className += " now";
+        if (p.colour) li.style.setProperty("--c", p.colour);
+        li.appendChild(el("span", "t", s.from + "–" + s.to));
+        img.src = p.artwork || FALLBACK_ART; li.appendChild(img);
+        info.appendChild(el("b", null, pname(p.name)));
+        if (p.artist && p.artist !== "Connect:FM") info.appendChild(el("small", null, p.artist));
+        li.appendChild(info);
+        if (isNow) li.appendChild(el("span", "onair", "Nu"));
+      }
+      list.appendChild(li);
+    });
+    box.classList.add("ready");
+  }
+  function loadSched() {
+    if (!document.querySelector("[data-schedule],[data-sched-now]")) return;
+    if (sched && Date.now() - schedAt < 30 * 60000) { renderSched(); return; }
+    fetch(SCHED).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.data && d.data.length) { sched = d.data; schedAt = Date.now(); renderSched(); }
+    }).catch(function () {});
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-day]");
+    if (b) { schedDay = b.getAttribute("data-day"); renderSched(); }
+  });
+
   refresh();
-  setInterval(refresh, 20000);
+  loadSched();
+  setInterval(function () { refresh(); loadSched(); }, 20000);
 
   /* ---------- Sidbyte utan omladdning ---------- */
   if (!window.history.pushState || !window.fetch || !window.DOMParser) return;
@@ -134,6 +225,7 @@
     setState(isPlaying());
     render();
     refresh();
+    loadSched();
     return true;
   }
 
