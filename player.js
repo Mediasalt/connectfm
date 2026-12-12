@@ -187,12 +187,17 @@
     if (!box || !tracks) return;
     box.innerHTML = "";
     tracks.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 6).forEach(function (t) {
-      var li = el("li", "track"), img = el("img");
+      var li = el("li"), a = el("a", "track"), img = el("img");
+      a.href = "https://open.spotify.com/search/" + encodeURIComponent(t.artist + " " + t.title);
+      a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", t.title + " med " + t.artist + ", sök på Spotify (öppnas i nytt fönster)");
       img.alt = ""; img.width = 300; img.height = 300; img.loading = "lazy";
       img.src = (t.artwork && (t.artwork.large_url || t.artwork.url)) || FALLBACK_ART;
-      li.appendChild(img);
-      li.appendChild(el("b", null, t.title));
-      li.appendChild(el("span", null, t.artist));
+      a.appendChild(img);
+      a.appendChild(el("b", null, t.title));
+      a.appendChild(el("span", null, t.artist));
+      a.appendChild(el("span", "sp", "Spotify ↗"));
+      li.appendChild(a);
       box.appendChild(li);
     });
   }

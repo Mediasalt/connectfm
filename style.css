@@ -206,6 +206,9 @@ main:focus{outline:none}
 .track b{display:block;padding:0 12px;line-height:1.3}
 .track span{display:block;padding:2px 12px 0;font-size:.88rem;color:var(--muted)}
 .tracks .hint{grid-column:1/-1}
+a.track{display:block;height:100%;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.track .sp{margin-top:8px;font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
 
 /* önska + hälsning */
 .g2.start{align-items:start}
