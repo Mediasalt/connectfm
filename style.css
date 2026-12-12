@@ -279,3 +279,9 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 
 /* citattecken: mörkare gul så det syns utanför kortet */
 .andakt .verse::before{color:#D9A11C}
+
+/* citattecken i röd accent och knapp till alla andakter */
+.andakt .verse::before{color:var(--red)}
+.andakt-more{margin:26px 0 6px}
+.andakt .btn.dark{border-color:var(--ink);box-shadow:4px 4px 0 rgba(17,17,17,.25)}
+.andakt .btn.dark:hover{box-shadow:5px 5px 0 rgba(17,17,17,.3)}
