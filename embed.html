@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect:FM – lyssna live</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon-48.png" type="image/png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent}
+body{font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;overflow:hidden}
+.p{display:flex;align-items:center;gap:14px;height:100%;padding:12px 16px;border:2px solid #F7E27C;border-radius:16px;background:#111}
+button{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:#F7E27C;color:#111;display:grid;place-items:center;cursor:pointer}
+button svg{width:24px;height:24px}.pause{display:none}.on .play{display:none}.on .pause{display:block}
+img{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:#F7E27C}
+.t{min-width:0;flex:1}
+small{display:block;font:700 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#F7E27C}
+strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+span{display:block;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a{flex:none;color:#F7E27C;font:700 11px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;text-decoration:none}
+@media (max-width:380px){img,a{display:none}}
+</style></head>
+<body><div class="p" id="p">
+<button type="button" id="b" aria-label="Spela Connect:FM live" aria-pressed="false"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+<img id="art" src="/img/icon-512.png" alt="">
+<div class="t"><small>Connect:FM · Live</small><strong id="ti">Kristen musik dygnet runt</strong><span id="ar">Tryck på play för att lyssna</span></div>
+<a href="https://connectfm.se/" target="_blank" rel="noopener">connectfm.se</a>
+</div>
+<script>
+(function () {
+  var S = "https://streamer.radio.co/s260c0d9fc/listen", A = "https://public.radio.co/stations/s260c0d9fc/status";
+  var a = new Audio(), p = document.getElementById("p"), b = document.getElementById("b");
+  a.preload = "none";
+  function set(on) { p.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Pausa radion" : "Spela Connect:FM live"); }
+  b.addEventListener("click", function () {
+    if (p.classList.contains("on")) { a.pause(); a.removeAttribute("src"); a.load(); set(false); }
+    else { a.src = S + "?t=" + Date.now(); a.play().catch(function () { set(false); }); set(true); }
+  });
+  function r() {
+    fetch(A).then(function (x) { return x.json(); }).then(function (d) {
+      var c = d.current_track || {}, t = c.title || "", i = t.indexOf(" - ");
+      if (t) { document.getElementById("ti").textContent = i > -1 ? t.slice(i + 3) : t; document.getElementById("ar").textContent = i > -1 ? t.slice(0, i) : "Connect:FM"; }
+      var u = c.artwork_url_large || c.artwork_url;
+      if (u) document.getElementById("art").src = u;
+    }).catch(function () {});
+  }
+  r(); setInterval(r, 30000);
+})();
+</script></body></html>

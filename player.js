@@ -180,8 +180,69 @@
     if (b) { schedDay = b.getAttribute("data-day"); renderSched(); }
   });
 
+  /* ---------- Nytt i låtbanken ---------- */
+  var tracks = null;
+  function renderNew() {
+    var box = document.querySelector("[data-newtracks]");
+    if (!box || !tracks) return;
+    box.innerHTML = "";
+    tracks.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 6).forEach(function (t) {
+      var li = el("li", "track"), img = el("img");
+      img.alt = ""; img.width = 300; img.height = 300; img.loading = "lazy";
+      img.src = (t.artwork && (t.artwork.large_url || t.artwork.url)) || FALLBACK_ART;
+      li.appendChild(img);
+      li.appendChild(el("b", null, t.title));
+      li.appendChild(el("span", null, t.artist));
+      box.appendChild(li);
+    });
+  }
+  function loadNew() {
+    if (!document.querySelector("[data-newtracks]")) return;
+    if (tracks) { renderNew(); return; }
+    fetch(API + "requests/tracks").then(function (r) { return r.json(); }).then(function (d) {
+      var t = d && (d.tracks || d.data);
+      if (t && t.length) { tracks = t; renderNew(); }
+    }).catch(function () {});
+  }
+
+  /* ---------- Önska låt (radio.co) ---------- */
+  function loadRequest() {
+    var box = document.getElementById("w364503e");
+    if (!box || box.getAttribute("data-loaded")) return;
+    box.setAttribute("data-loaded", "1");
+    var s = document.createElement("script");
+    s.src = "https://embed.radio.co/request/w364503e.js";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+
+  /* ---------- Hälsningsformulär och kopiera-knappar ---------- */
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f.matches("[data-formspree]") || !window.fetch) return;
+    e.preventDefault();
+    var ok = f.parentNode.querySelector("[data-ok]"), err = f.querySelector("[data-err]"), b = f.querySelector("button[type=submit]"), t = b.textContent;
+    err.hidden = true; b.disabled = true; b.textContent = "Skickar…";
+    fetch(f.action, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } }).then(function (r) {
+      if (!r.ok) throw 0;
+      f.hidden = true; ok.hidden = false; ok.focus();
+    }).catch(function () { err.hidden = false; b.disabled = false; b.textContent = t; });
+  });
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-copy]");
+    if (!c) return;
+    var src = document.querySelector(c.getAttribute("data-copy"));
+    if (!src || !navigator.clipboard) return;
+    navigator.clipboard.writeText(src.textContent).then(function () {
+      var t = c.textContent; c.textContent = "Kopierad!";
+      setTimeout(function () { c.textContent = t; }, 2000);
+    });
+  });
+
   refresh();
   loadSched();
+  loadNew();
+  loadRequest();
   setInterval(function () { refresh(); loadSched(); }, 20000);
 
   /* ---------- Sidbyte utan omladdning ---------- */
@@ -226,6 +287,8 @@
     render();
     refresh();
     loadSched();
+    loadNew();
+    loadRequest();
     return true;
   }
 
