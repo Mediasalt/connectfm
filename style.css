@@ -238,3 +238,10 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 
 /* webbapp */
 [hidden]{display:none!important}
+
+/* senast spelade med omslag */
+.hist li.ha{display:flex;align-items:center;gap:12px}
+.hist li.ha img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:var(--sun)}
+.hist li.ha span{min-width:0}
+.hist li.ha b{display:block;line-height:1.3}
+.hist li.ha small{display:block;opacity:.7;font-size:.85rem}

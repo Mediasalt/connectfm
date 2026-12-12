@@ -70,7 +70,12 @@
       var n = parseInt(h.getAttribute("data-count"), 10);
       last.history.slice(1, 1 + (n || 10)).forEach(function (x) {
         var li = document.createElement("li");
-        if (n) {
+        if (h.hasAttribute("data-art")) {
+          var q = split(x.title), im = document.createElement("img"), tx = document.createElement("span"), tb = document.createElement("b"), ts = document.createElement("small");
+          im.alt = ""; im.width = 48; im.height = 48; im.loading = "lazy"; im.src = artFor(x.title);
+          tb.textContent = q.title; ts.textContent = q.artist; tx.appendChild(tb); tx.appendChild(ts);
+          li.className = "ha"; li.appendChild(im); li.appendChild(tx);
+        } else if (n) {
           var p = split(x.title), b = document.createElement("b"), sp = document.createElement("span");
           b.textContent = p.title; sp.textContent = p.artist; li.appendChild(b); li.appendChild(sp);
         } else li.textContent = x.title;
@@ -181,7 +186,9 @@
   });
 
   /* ---------- Nytt i låtbanken ---------- */
-  var tracks = null;
+  var tracks = null, artMap = null;
+  function norm(s) { return (s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function artFor(title) { var t = artMap && artMap[norm(title)]; return (t && t.artwork && t.artwork.url) || FALLBACK_ART; }
   function renderNew() {
     var box = document.querySelector("[data-newtracks]");
     if (!box || !tracks) return;
@@ -202,12 +209,31 @@
     });
   }
   function loadNew() {
-    if (!document.querySelector("[data-newtracks]")) return;
+    if (!document.querySelector("[data-newtracks],[data-art]")) return;
     if (tracks) { renderNew(); return; }
     fetch(API + "requests/tracks").then(function (r) { return r.json(); }).then(function (d) {
       var t = d && (d.tracks || d.data);
-      if (t && t.length) { tracks = t; renderNew(); }
+      if (t && t.length) {
+        tracks = t; artMap = {};
+        t.forEach(function (x) { artMap[norm(x.artist + " - " + x.title)] = x; });
+        renderNew(); render();
+      }
     }).catch(function () {});
+  }
+
+  /* ---------- E-postadresser (Cloudflare Email Obfuscation) ---------- */
+  function cfDecode(hex) {
+    var k = parseInt(hex.substr(0, 2), 16), s = "";
+    for (var i = 2; i < hex.length; i += 2) s += String.fromCharCode(parseInt(hex.substr(i, 2), 16) ^ k);
+    try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+  }
+  function fixEmails() {
+    document.querySelectorAll('a[href*="/cdn-cgi/l/email-protection#"]').forEach(function (a) {
+      a.setAttribute("href", "mailto:" + cfDecode(a.getAttribute("href").split("#")[1]));
+    });
+    document.querySelectorAll("[data-cfemail]").forEach(function (e) {
+      e.parentNode.replaceChild(document.createTextNode(cfDecode(e.getAttribute("data-cfemail"))), e);
+    });
   }
 
   /* ---------- Önska låt (radio.co) ---------- */
@@ -256,6 +282,7 @@
     installEvt.userChoice.then(function () { installEvt = null; showInstall(false); }, function () {});
   });
 
+  fixEmails();
   refresh();
   loadSched();
   loadNew();
@@ -300,6 +327,7 @@
     var menu = document.querySelector(".menu");
     if (menu) menu.setAttribute("aria-expanded", "false");
     main.replaceWith(document.adoptNode(nmain));
+    fixEmails();
     setState(isPlaying());
     render();
     refresh();
