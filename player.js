@@ -255,7 +255,7 @@
     a.text.split("\n\n").forEach(function (p) { tx.appendChild(el("p", null, p)); });
     box.querySelector("[data-andakt-prayer]").textContent = a.prayer;
     var sh = box.querySelector(".share");
-    if (sh) setShare(sh, "https://connectfm.se/andakt/" + a.date, a.title + " – Dagens bibelord från Connect:FM");
+    if (sh) setShare(sh, "https://connectfm.se/andakt/" + a.date, a.title + " – Dagens andakt från Connect:FM");
     box.hidden = false;
   }
   function loadAndakt() {

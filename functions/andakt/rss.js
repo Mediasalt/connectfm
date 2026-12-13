@@ -1,4 +1,4 @@
-// RSS-flöde för Dagens bibelord: /andakt/rss
+// RSS-flöde för Dagens andakt: /andakt/rss
 // Visar bara andakter med datum till och med dagens datum (svensk tid).
 
 const SITE = "https://connectfm.se";
@@ -54,14 +54,14 @@ export function buildFeed(all, now) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
-<title>Dagens bibelord – Connect:FM</title>
+<title>Dagens andakt – Connect:FM</title>
 <link>${SITE}/andakt/</link>
 <atom:link href="${SITE}/andakt/rss" rel="self" type="application/rss+xml"/>
 <description>Ett bibelord med en kort andakt och bön, varje dag. Från Connect:FM.</description>
 <language>sv</language>
 <lastBuildDate>${last}</lastBuildDate>
 <ttl>60</ttl>
-<image><url>${SITE}/img/icon-512.png</url><title>Dagens bibelord – Connect:FM</title><link>${SITE}/andakt/</link></image>
+<image><url>${SITE}/img/icon-512.png</url><title>Dagens andakt – Connect:FM</title><link>${SITE}/andakt/</link></image>
 ${items.map(item).join("\n")}
 </channel>
 </rss>
