@@ -288,3 +288,7 @@ a.track:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 
 /* bibelhänvisning utskriven i klartext */
 .andakt .verse cite{text-transform:none;letter-spacing:.02em;font-size:.95rem}
+
+/* egen grafisk bakgrund i toppen */
+.hero::after{background:linear-gradient(90deg,rgba(17,17,17,.62) 0%,rgba(17,17,17,.3) 55%,rgba(17,17,17,.05) 100%)}
+@media (max-width:900px){.hero::after{background:rgba(17,17,17,.5)}}
