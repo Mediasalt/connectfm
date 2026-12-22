@@ -7,3 +7,13 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+/embed
+  ! X-Frame-Options
+  ! Content-Security-Policy
+/embed.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
